@@ -94,3 +94,41 @@ Analyzes AI-generated content and produces:
                         │
                         ▼
                  INSTRUCTOR REVIEW
+```
+
+---
+
+## Local configuration
+
+The application reads configuration from environment variables or a root-level
+`.env` file. Start from the placeholder file and edit the local copy privately:
+
+```cmd
+copy .env.example .env
+notepad .env
+```
+
+Set `DATABASE_URL` to the PostgreSQL instance already in use. The example uses
+the `POSTGRES_*` values below it; use a URL-safe local password or percent-encode
+reserved characters in the URL. Do not commit `.env`. The application requires
+`DATABASE_URL` and validates its PostgreSQL driver, host, and database at startup.
+
+Supported settings are `DATABASE_URL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`,
+`OLLAMA_TIMEOUT`, `OLLAMA_KEEP_ALIVE`, `APP_ENV`, and `LOG_LEVEL`. The default
+model is `qwen2.5:7b`; the default inference timeout is 600 seconds for local
+CPU inference.
+
+Install the pinned dependencies and run the existing API from Windows CMD:
+
+```cmd
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m uvicorn backend.app.main:app --reload
+```
+
+For the optional container deployment, use
+`docker/docker-compose.deploy.yml`. It defines a separate PostgreSQL volume and
+binds its database port to 5433 to avoid colliding with the existing local
+PostgreSQL service. Set `OLLAMA_BASE_URL` to a host-reachable Ollama URL (for
+example, `http://host.docker.internal:11434`) when running the API in Docker.
+The deployment configuration is provided but has not been built or started.

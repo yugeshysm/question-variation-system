@@ -200,11 +200,10 @@ Use exactly this structure:
     try:
         result = extract_json(response)
 
-    except Exception as error:
+    except ValueError:
         raise ValueError(
-            f"Failed to parse reliability analysis: {error}\n"
-            f"Raw model response:\n{response}"
-        )
+            "Failed to parse reliability analysis: invalid model response."
+        ) from None
 
     # ========================================================
     # Basic Output Validation

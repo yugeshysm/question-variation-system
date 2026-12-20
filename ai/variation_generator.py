@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 
 from ai.ollama_client import ask_ollama
@@ -9,6 +10,7 @@ from ai.similarity_checker import (
 
 
 MAX_REGENERATION_ATTEMPTS = 3
+logger = logging.getLogger(__name__)
 
 
 def is_valid_variation(variation: dict, analysis: dict) -> bool:
@@ -444,15 +446,10 @@ def generate_variations(
             )
 
         except json.JSONDecodeError:
-
-            print(
-                "Warning: Ollama did not return "
-                "valid JSON."
-            )
-
-            print(
-                "Raw response:",
-                response
+            logger.warning(
+                "Ollama returned invalid JSON on generation attempt %d/%d.",
+                attempt,
+                MAX_REGENERATION_ATTEMPTS,
             )
 
     # ---------------------------------------------

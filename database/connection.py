@@ -1,18 +1,15 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
+from backend.app.config import settings
 
-DATABASE_URL = (
-    "postgresql+psycopg://"
-    "qvs_user:qvs_password"
-    "@localhost:5432/"
-    "question_variation_db"
-)
 
+DATABASE_URL = settings.database_url
 
 engine = create_engine(
     DATABASE_URL,
-    echo=False
+    echo=False,
+    connect_args={"connect_timeout": 3},
 )
 
 

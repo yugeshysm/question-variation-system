@@ -1,6 +1,12 @@
-from fastapi import FastAPI, Depends
-from sqlalchemy.orm import Session
+import logging
 
+import requests
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from backend.app.config import settings
 from backend.app.schemas import (
     VariationRequest,
     VariationResponse,
@@ -14,6 +20,14 @@ from ai.reliability_analyzer import verify_content
 
 from database.connection import get_db
 from database.crud import create_question, create_variation
+
+
+logging.basicConfig(
+    level=getattr(logging, settings.log_level),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
+OLLAMA_READINESS_TIMEOUT = 3
 
 
 # ============================================================
@@ -128,3 +142,49 @@ def health_check():
         "status": "healthy",
         "service": "PS2 AI Reliability Verification"
     }
+
+
+@app.get("/api/v1/ready")
+def readiness_check(db: Session = Depends(get_db)):
+    dependencies = {
+        "postgres": "unavailable",
+        "ollama": "unavailable",
+        "model": "unavailable",
+    }
+
+    try:
+        db.execute(text("SELECT 1"))
+        dependencies["postgres"] = "ready"
+    except SQLAlchemyError:
+        logger.warning("PostgreSQL readiness check failed.")
+
+    try:
+        response = requests.get(
+            f"{settings.ollama_base_url}/api/tags",
+            timeout=OLLAMA_READINESS_TIMEOUT,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("models"), list
+        ):
+            raise ValueError("Invalid Ollama model-list response.")
+
+        dependencies["ollama"] = "ready"
+        model_names = {
+            model.get("name")
+            for model in payload["models"]
+            if isinstance(model, dict) and isinstance(model.get("name"), str)
+        }
+        if settings.ollama_model in model_names:
+            dependencies["model"] = "available"
+    except (requests.RequestException, ValueError, TypeError):
+        logger.warning("Ollama readiness check failed.")
+
+    if all(value in {"ready", "available"} for value in dependencies.values()):
+        return {"status": "ready", "dependencies": dependencies}
+
+    raise HTTPException(
+        status_code=503,
+        detail={"status": "not_ready", "dependencies": dependencies},
+    )

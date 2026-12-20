@@ -1,0 +1,16 @@
+.git
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.env*
+.docker.env
+.pytest_cache
+.coverage
+htmlcov
+tests
+frontend
+docs
+exports
+*.gguf
