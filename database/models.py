@@ -91,6 +91,11 @@ class Variation(Base):
         nullable=False
     )
 
+    answer_key = Column(
+        Text,
+        nullable=True
+    )
+
     changed_aspect = Column(
         Text,
         nullable=True

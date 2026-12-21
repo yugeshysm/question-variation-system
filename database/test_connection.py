@@ -2,24 +2,24 @@ from sqlalchemy import text
 
 from database.connection import engine
 
+if __name__ == "__main__":
+    try:
 
-try:
+        with engine.connect() as connection:
 
-    with engine.connect() as connection:
+            result = connection.execute(
+                text("SELECT 1")
+            )
 
-        result = connection.execute(
-            text("SELECT 1")
-        )
+            print(
+                "Database connection successful:",
+                result.scalar()
+            )
+
+
+    except Exception as e:
 
         print(
-            "Database connection successful:",
-            result.scalar()
+            "Database connection failed:",
+            e
         )
-
-
-except Exception as e:
-
-    print(
-        "Database connection failed:",
-        e
-    )

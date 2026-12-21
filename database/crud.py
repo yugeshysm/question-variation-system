@@ -7,7 +7,8 @@ def create_question(
     db: Session,
     seed_question: str,
     analysis: dict,
-    requested_variations: int
+    requested_variations: int,
+    *, commit: bool = True
 ):
     """
     Save the seed question and its analysis
@@ -44,9 +45,11 @@ def create_question(
 
     db.add(question)
 
-    db.commit()
-
-    db.refresh(question)
+    if not commit:
+        db.flush()
+    else:
+        db.commit()
+        db.refresh(question)
 
     return question
 
@@ -54,7 +57,8 @@ def create_question(
 def create_variation(
     db: Session,
     question_id: int,
-    variation: dict
+    variation: dict,
+    *, commit: bool = True
 ):
     """
     Save one generated variation
@@ -72,6 +76,10 @@ def create_variation(
         variation_question=variation.get(
             "question",
             ""
+        ),
+
+        answer_key=variation.get(
+            "answer_key"
         ),
 
         changed_aspect=variation.get(
@@ -97,8 +105,10 @@ def create_variation(
 
     db.add(new_variation)
 
-    db.commit()
-
-    db.refresh(new_variation)
+    if not commit:
+        db.flush()
+    else:
+        db.commit()
+        db.refresh(new_variation)
 
     return new_variation

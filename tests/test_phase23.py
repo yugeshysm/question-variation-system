@@ -27,7 +27,8 @@ class StubDatabase:
         if self.fails:
             raise SQLAlchemyError("database unavailable")
         return 1
-
+    def rollback(self): pass
+    def commit(self): pass
 
 @pytest.fixture
 def client():
@@ -116,7 +117,15 @@ def test_existing_generation_contract_is_preserved(client, monkeypatch):
         main_module,
         "generate_variations",
         lambda question, count, analysis: [
-            {"variation_id": 1, "question": "Explain a related scenario."}
+            {
+                "variation_id": 1,
+                "question": "Explain a related scenario.",
+                "answer_key": "A concise, relevant explanation.",
+                "changed_aspect": "Scenario",
+                "learning_objective": "Explain the same concept.",
+                "cognitive_operation": "Explanation",
+                "difficulty": "Easy",
+            }
         ],
     )
     monkeypatch.setattr(
@@ -141,6 +150,7 @@ def test_existing_generation_contract_is_preserved(client, monkeypatch):
         "requested_variations",
         "analysis",
         "variations",
+        "accepted_variation_count",
         "saved_variations",
         "status",
     }

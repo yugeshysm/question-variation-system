@@ -8,6 +8,7 @@ DATABASE_URL = settings.database_url
 
 engine = create_engine(
     DATABASE_URL,
+    pool_pre_ping=True,
     echo=False,
     connect_args={"connect_timeout": 3},
 )

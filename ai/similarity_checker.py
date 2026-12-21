@@ -1,31 +1,26 @@
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
-
+"""Pairwise smoothed TF-IDF, equivalent to fitting on two documents."""
+from collections import Counter
+from math import log, sqrt
+import re
 
 SIMILARITY_THRESHOLD = 0.50
+_TOKEN = re.compile(r"(?u)\b\w+\b")
+# In a two-document corpus shared terms have weight 1, unique terms 1+log(3/2).
+_UNIQUE_SQUARED = (1 + log(1.5)) ** 2
 
 
 def calculate_similarity(seed_question: str, variation_question: str) -> float:
-    """
-    Calculate textual similarity between the seed question
-    and a generated variation using TF-IDF and cosine similarity.
-    """
+    a, b = seed_question.strip().lower(), variation_question.strip().lower()
+    left, right = Counter(_TOKEN.findall(a)), Counter(_TOKEN.findall(b))
+    if not left or not right:
+        return float(a == b)
 
-    documents = [
-        seed_question.strip().lower(),
-        variation_question.strip().lower()
-    ]
+    def norm_squared(counts, other):
+        return sum(n*n * (1 if word in other else _UNIQUE_SQUARED)
+                   for word, n in counts.items())
 
-    vectorizer = TfidfVectorizer()
-
-    vectors = vectorizer.fit_transform(documents)
-
-    similarity = cosine_similarity(
-        vectors[0:1],
-        vectors[1:2]
-    )[0][0]
-
-    return round(float(similarity), 3)
+    dot = sum(left[word]*right[word] for word in left.keys() & right.keys())
+    return round(dot / sqrt(norm_squared(left, right) * norm_squared(right, left)), 3)
 
 
 def is_too_similar(seed_question: str, variation_question: str) -> bool:

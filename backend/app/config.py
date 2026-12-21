@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     database_url: str
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
+    ollama_reviewer_model: str = ""
     ollama_timeout: float = Field(default=600.0, gt=0, le=1800)
     ollama_keep_alive: str = "5m"
     app_env: Literal["development", "test", "production"] = "development"
